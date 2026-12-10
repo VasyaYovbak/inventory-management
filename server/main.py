@@ -343,7 +343,11 @@ def create_restocking_order(payload: CreateRestockingOrderRequest):
     """Submit a restocking order. Prices and lead times are looked up server-side."""
     # Price and lead time must come from the server's forecast data, never the
     # request body; otherwise a client could submit a lower unit cost to fit the budget.
-    forecasts_by_sku = {f["item_sku"]: f for f in demand_forecasts}
+    # Keep the first forecast per SKU, matching the client's dedup in Restocking.vue,
+    # so both sides price the same SKU identically if the data ever has duplicates
+    forecasts_by_sku = {}
+    for f in demand_forecasts:
+        forecasts_by_sku.setdefault(f["item_sku"], f)
 
     lines = []
     seen_skus = set()
@@ -358,17 +362,21 @@ def create_restocking_order(payload: CreateRestockingOrderRequest):
             raise HTTPException(status_code=422, detail=f"SKU {item.sku} has no priced forecast")
 
         unit_cost = float(forecast["unit_cost"])
+        # Do the math in integer cents, the same way Restocking.vue does. Multiplying
+        # unit_cost * quantity in floats can disagree with the client for sub-cent prices.
+        unit_cents = round(unit_cost * 100)
         lines.append(RestockingOrderItem(
             sku=item.sku,
             name=forecast["item_name"],
             quantity=item.quantity,
             unit_cost=unit_cost,
-            # Round to cents so the budget comparison is not thrown off by float error
-            line_total=round(unit_cost * item.quantity, 2),
+            line_total=(unit_cents * item.quantity) / 100,
         ))
 
-    total_cost = round(sum(line.line_total for line in lines), 2)
-    if total_cost > payload.budget:
+    total_cents = sum(round(line.line_total * 100) for line in lines)
+    total_cost = total_cents / 100
+    # Compare in cents too, so a budget like 100.10 is not rejected by float error
+    if total_cents > round(payload.budget * 100):
         raise HTTPException(
             status_code=422,
             detail=f"Order total {total_cost:.2f} exceeds budget {payload.budget:.2f}",

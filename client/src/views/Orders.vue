@@ -108,7 +108,7 @@
                     <div class="items-dropdown">
                       <div v-for="item in order.items" :key="item.sku" class="item-entry">
                         <span class="item-name">{{ item.name }}</span>
-                        <span class="item-meta">{{ t('orders.quantity') }}: {{ item.quantity }} @ {{ currencySymbol }}{{ item.unit_cost }}</span>
+                        <span class="item-meta">{{ t('orders.quantity') }}: {{ item.quantity }} @ {{ currencySymbol }}{{ item.unit_cost.toLocaleString() }}</span>
                       </div>
                     </div>
                   </details>
@@ -215,7 +215,7 @@ export default {
         restockingError.value = null
         restockingOrders.value = await api.getRestockingOrders()
       } catch (err) {
-        restockingError.value = 'Failed to load submitted orders: ' + err.message
+        restockingError.value = t('orders.submittedOrdersLoadFailed')
       } finally {
         restockingLoading.value = false
       }

@@ -116,6 +116,7 @@ export default {
     submittedOrdersTitle: 'Submitted Orders',
     submittedOrdersDescription: 'Restocking orders submitted to suppliers',
     noSubmittedOrders: 'No restocking orders have been submitted yet',
+    submittedOrdersLoadFailed: 'Failed to load submitted orders',
     leadTimeDays: '{days} days',
     expectedDelivery: 'Expected Delivery',
     submitted: 'Submitted',

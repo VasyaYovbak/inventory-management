@@ -116,6 +116,7 @@ export default {
     submittedOrdersTitle: '送信済み注文',
     submittedOrdersDescription: 'サプライヤーに送信された補充注文',
     noSubmittedOrders: '送信済みの補充注文はまだありません',
+    submittedOrdersLoadFailed: '送信済み注文の読み込みに失敗しました',
     leadTimeDays: '{days}日',
     expectedDelivery: '予定配達日',
     submitted: '送信済み',
