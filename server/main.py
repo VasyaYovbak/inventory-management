@@ -261,25 +261,32 @@ def get_recent_transactions():
     """Get recent transactions"""
     return recent_transactions
 
+def filter_orders_for_reports(warehouse: Optional[str], category: Optional[str],
+                              status: Optional[str], month: Optional[str]) -> list:
+    """Apply the global filter bar to orders for the Reports endpoints"""
+    filtered = apply_filters(orders, warehouse, category, status)
+    return filter_by_month(filtered, month)
+
 @app.get("/api/reports/quarterly")
-def get_quarterly_reports():
-    """Get quarterly performance reports"""
+def get_quarterly_reports(
+    warehouse: Optional[str] = None,
+    category: Optional[str] = None,
+    status: Optional[str] = None,
+    month: Optional[str] = None
+):
+    """Get quarterly performance reports with optional filtering"""
     # Calculate quarterly statistics from orders
     quarters = {}
 
-    for order in orders:
+    for order in filter_orders_for_reports(warehouse, category, status, month):
         order_date = order.get('order_date', '')
-        # Determine quarter
-        if '2025-01' in order_date or '2025-02' in order_date or '2025-03' in order_date:
-            quarter = 'Q1-2025'
-        elif '2025-04' in order_date or '2025-05' in order_date or '2025-06' in order_date:
-            quarter = 'Q2-2025'
-        elif '2025-07' in order_date or '2025-08' in order_date or '2025-09' in order_date:
-            quarter = 'Q3-2025'
-        elif '2025-10' in order_date or '2025-11' in order_date or '2025-12' in order_date:
-            quarter = 'Q4-2025'
-        else:
+        # Derive the quarter from the date rather than hardcoding 2025: the year is
+        # part of the key, so orders from other years get their own rows instead of
+        # being silently dropped.
+        if len(order_date) < 7 or not order_date[:4].isdigit() or not order_date[5:7].isdigit():
             continue
+        year = order_date[:4]
+        quarter = f"Q{(int(order_date[5:7]) - 1) // 3 + 1}-{year}"
 
         if quarter not in quarters:
             quarters[quarter] = {
@@ -303,35 +310,41 @@ def get_quarterly_reports():
             data['fulfillment_rate'] = round((data['delivered_orders'] / data['total_orders']) * 100, 1)
         result.append(data)
 
-    # Sort by quarter
-    result.sort(key=lambda x: x['quarter'])
+    # Sort chronologically. Sorting the "Qn-YYYY" string directly would put Q1-2026
+    # before Q2-2025, so compare (year, quarter number) instead.
+    result.sort(key=lambda x: (x['quarter'][-4:], x['quarter'][1]))
     return result
 
 @app.get("/api/reports/monthly-trends")
-def get_monthly_trends():
-    """Get month-over-month trends"""
+def get_monthly_trends(
+    warehouse: Optional[str] = None,
+    category: Optional[str] = None,
+    status: Optional[str] = None,
+    month: Optional[str] = None
+):
+    """Get month-over-month trends with optional filtering"""
     months = {}
 
-    for order in orders:
+    for order in filter_orders_for_reports(warehouse, category, status, month):
         order_date = order.get('order_date', '')
         if not order_date:
             continue
 
-        # Extract month (format: YYYY-MM-DD)
-        month = order_date[:7]  # Gets YYYY-MM
+        # Extract year-month (format: YYYY-MM-DD)
+        year_month = order_date[:7]  # Gets YYYY-MM
 
-        if month not in months:
-            months[month] = {
-                'month': month,
+        if year_month not in months:
+            months[year_month] = {
+                'month': year_month,
                 'order_count': 0,
                 'revenue': 0,
                 'delivered_count': 0
             }
 
-        months[month]['order_count'] += 1
-        months[month]['revenue'] += order.get('total_value', 0)
+        months[year_month]['order_count'] += 1
+        months[year_month]['revenue'] += order.get('total_value', 0)
         if order.get('status') == 'Delivered':
-            months[month]['delivered_count'] += 1
+            months[year_month]['delivered_count'] += 1
 
     # Convert to list and sort
     result = list(months.values())
