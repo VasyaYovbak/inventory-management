@@ -7,6 +7,7 @@ export default {
     finance: '財務',
     demandForecast: '需要予測',
     restocking: '補充',
+    reports: 'レポート',
     companyName: '触媒コンポーネンツ',
     subtitle: '在庫管理システム'
   },
@@ -312,6 +313,32 @@ export default {
     october: '10月',
     november: '11月',
     december: '12月'
+  },
+
+  // Reports
+  reports: {
+    title: 'パフォーマンスレポート',
+    description: '四半期ごとのパフォーマンス指標と月次推移を表示します',
+    loading: 'レポートを読み込んでいます...',
+    loadFailed: 'レポートの読み込みに失敗しました: {message}',
+    quarterlyTitle: '四半期別パフォーマンス',
+    quarterLabel: '{year}年 第{quarter}四半期',
+    monthlyRevenueTitle: '月次売上推移',
+    momTitle: '前月比分析',
+    quarter: '四半期',
+    totalOrders: '総注文数',
+    totalRevenue: '総売上',
+    avgOrderValue: '平均注文額',
+    fulfillmentRate: '出荷率',
+    month: '月',
+    orders: '注文数',
+    revenue: '売上',
+    change: '増減',
+    growthRate: '成長率',
+    summaryTotalRevenue: '総売上（年初来）',
+    summaryAvgMonthlyRevenue: '月間平均売上',
+    summaryTotalOrders: '総注文数（年初来）',
+    summaryBestQuarter: '最高業績の四半期'
   },
 
   // Profile Menu
