@@ -6,6 +6,7 @@ export default {
     orders: 'Orders',
     finance: 'Finance',
     demandForecast: 'Demand Forecast',
+    restocking: 'Restocking',
     companyName: 'Catalyst Components',
     subtitle: 'Inventory Management System'
   },
@@ -112,7 +113,17 @@ export default {
     onTimeDelivery: 'On-Time Delivery',
     itemsCount: '{count} items',
     quantity: 'Qty',
+    submittedOrdersTitle: 'Submitted Orders',
+    submittedOrdersDescription: 'Restocking orders submitted to suppliers',
+    noSubmittedOrders: 'No restocking orders have been submitted yet',
+    submittedOrdersLoadFailed: 'Failed to load submitted orders',
+    leadTimeDays: '{days} days',
+    expectedDelivery: 'Expected Delivery',
+    submitted: 'Submitted',
     table: {
+      submitted: 'Submitted',
+      total: 'Total',
+      leadTime: 'Lead Time',
       orderNumber: 'Order Number',
       orderId: 'Order ID',
       orderDate: 'Order Date',
@@ -126,6 +137,35 @@ export default {
       status: 'Status',
       expectedDelivery: 'Expected Delivery',
       actualDelivery: 'Actual Delivery'
+    }
+  },
+
+  // Restocking
+  restocking: {
+    title: 'Restocking',
+    description: 'Plan a restocking order within your budget based on demand forecasts',
+    budgetLabel: 'Restocking Budget',
+    budgetHint: 'Drag the slider to set the budget. Items are recommended by demand trend and growth.',
+    recommendedTitle: 'Recommended Items',
+    summaryBudget: 'Budget',
+    summarySpent: 'Spent',
+    summaryRemaining: 'Remaining',
+    summaryLeadTime: 'Order Lead Time',
+    leadTimeDays: '{days} days',
+    placeOrder: 'Place Order',
+    submitting: 'Submitting...',
+    nothingToOrder: 'Nothing to order at this budget',
+    orderFailed: 'Failed to place the restocking order',
+    loadFailed: 'Failed to load restocking data',
+    noRecommendations: 'No items need restocking',
+    table: {
+      sku: 'SKU',
+      name: 'Item Name',
+      trend: 'Trend',
+      quantity: 'Quantity',
+      unitCost: 'Unit Cost',
+      lineCost: 'Line Cost',
+      leadTime: 'Lead Time'
     }
   },
 

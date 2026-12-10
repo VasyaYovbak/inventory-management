@@ -11,7 +11,20 @@ from fastapi.testclient import TestClient
 server_path = Path(__file__).parent.parent.parent / "server"
 sys.path.insert(0, str(server_path))
 
-from main import app
+from main import app, restocking_orders
+
+
+@pytest.fixture(autouse=True)
+def isolate_restocking_orders():
+    """Restore the in-memory restocking list after every test.
+
+    POST /api/restocking-orders appends to a module-level list shared by the whole
+    test session. Restoring it in place (slice assignment) keeps the same list object
+    that main.py holds a reference to; rebinding the name would not affect the app.
+    """
+    saved = list(restocking_orders)
+    yield
+    restocking_orders[:] = saved
 
 
 @pytest.fixture

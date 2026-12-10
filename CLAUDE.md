@@ -48,12 +48,17 @@ npm install && npm run dev
 **Data Flow**: Vue filters → `client/src/api.js` → FastAPI → In-memory filtering → Pydantic validation → Computed properties
 **Reactivity**: Raw data in refs (`allOrders`, `inventoryItems`), derived data in computed properties
 
+## Code Conventions
+- **Always document non-obvious logic changes with comments.** Explain the *why* (edge cases, workarounds, reactivity quirks, date/month handling), not just the *what*. Skip comments on obvious code.
+
 ## API Endpoints
 - `GET /api/inventory` - Filters: warehouse, category
 - `GET /api/orders` - Filters: warehouse, category, status, month
 - `GET /api/dashboard/summary` - All filters
 - `GET /api/demand`, `/api/backlog` - No filters
 - `GET /api/spending/*` - Summary, monthly, categories, transactions
+- `POST /api/restocking-orders` - Submit restocking order (`{budget, items: [{sku, quantity}]}`); prices and lead time are server-side, in-memory only
+- `GET /api/restocking-orders` - Submitted restocking orders, newest first
 
 ## Common Issues
 1. Use unique keys in v-for (not `index`) - use `sku`, `month`, etc.
